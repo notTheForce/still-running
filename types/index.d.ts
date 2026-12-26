@@ -37,8 +37,15 @@ export type View = { board: Board; now: number; sources: string[]; offers: Offer
 /** A session that wants to go on when a run ends. The run is known by its id and by when it was first seen. */
 export type Follow = { session: string; platform: string; id: string; foundAt: number; then: string }
 
+/** What Claude gives the tool, before anything in it has been checked. */
+export type WatchInput = { platform?: unknown; command?: unknown; folder?: unknown; remove?: unknown }
+
 declare module 'claude-code' {
   interface PluginState {
     'still-running': { view: Shaped<View> }
+  }
+  interface McpToolInputs {
+    'mcp__still-running__runs': { follow?: unknown; then?: unknown }
+    'mcp__still-running__watch': WatchInput
   }
 }

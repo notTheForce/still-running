@@ -403,6 +403,9 @@ test('a command never runs without permission', async ($, on) => {
   expect(saw.asked.length).toBe(2)
   now.rule = 'deny'
   expect(await refused()).toContain("don't allow")
+  Object.assign(now, { rule: 'allow', answer: 'Yes' })
+  const long: any = await $.tool.call({ tool: WATCH, platform: 'airflow', command: ['curl', 'x'.repeat(500)] } as any)
+  expect(long.deny).toContain('too long to be checked at a glance')
   expect(saw.asked.length).toBe(2)
   await clock.advance(30 * MINUTE)
   expect(saw.calls).toEqual([])

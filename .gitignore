@@ -1,3 +1,7 @@
 # Claude Code lays its type files here while a plugin is developed
 .claude-plugin/types/
 tsconfig.json
+
+# Private notes and helpers
+CLAUDE.local.md
+dev/

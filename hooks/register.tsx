@@ -4,7 +4,7 @@
 import { atom, read as readState, update } from 'claude-code'
 import type { EngineInterface, Register } from 'claude-code'
 
-import type { Board, Follow, Offer, Run, Seen, Source, View } from '../types'
+import type { Board, Follow, Offer, Run, Seen, Source, View, WatchInput } from '../types'
 import { BUILT_IN, kaggle, lookAround, program, run, runpod, touches, typed } from './platforms'
 import { EMPTY, MINUTE, clean, clock, fit, howItEnded, isDue, isWholeDue, merge, miss, read, status, when } from './runs'
 
@@ -269,8 +269,6 @@ function report({ board, now }: View): string {
   ].join('\n')
 }
 
-type WatchInput = { platform?: unknown; command?: unknown; folder?: unknown; remove?: unknown }
-
 async function watch($: EngineInterface, input: WatchInput): Promise<string> {
   const platform = clean(input.platform ?? '', 30).toLowerCase()
   if (platform === '') throw new Error('It needs a name for the platform')
@@ -285,6 +283,7 @@ async function watch($: EngineInterface, input: WatchInput): Promise<string> {
   const cwd = typeof input.folder === 'string' && input.folder.trim() !== '' ? input.folder.trim() : here
   // It will run again and again with nobody looking, so it takes the person's own rule for this command, or their yes to exactly this text.
   const shown = typed(command)
+  if (shown.length > 500) throw new Error('The command is too long to be checked at a glance. Put it into a small script') // in a small window its start would scroll out of sight
   const { decision, reason: why } = await $.tool.check({ tool: 'Bash', input: { command: shown } })
   if (decision === 'deny') throw new Error(`The permission rules don't allow this command${why === undefined ? '' : `: ${why}`}`)
   if (decision !== 'allow') {
@@ -334,7 +333,7 @@ export const register: Register = on => {
   })
 
   on('tool.run', { tool: 'mcp__still-running__runs' }, async ($, e) => {
-    const { follow: part, then } = e as { follow?: unknown; then?: unknown }
+    const { follow: part, then } = e
     await tick($)
     const followed = typeof part === 'string' && part.trim() !== '' ? `${await follow($, part.trim(), clean(then ?? '', 500))}\n\n` : ''
     return { result: followed + report(await readState($, view)) }
@@ -343,7 +342,7 @@ export const register: Register = on => {
   // Answered ahead of the permission check, because it asks the person itself, with the whole command in the question.
   on('tool.call', { tool: 'mcp__still-running__watch' }, async ($, e) => {
     try {
-      return { result: await watch($, e as WatchInput) }
+      return { result: await watch($, e) }
     } catch (error) {
       return { deny: `Not changed. ${reason(error)}` }
     }

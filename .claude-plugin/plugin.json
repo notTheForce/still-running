@@ -1,6 +1,6 @@
 {
   "name": "still-running",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "description": "Shows what is still running on Kaggle, RunPod, Airflow, GitHub Actions or any other platform, tells you when it ends, and keeps the times. It checks by itself, without using Claude.",
   "author": {
     "name": "notTheForce"
