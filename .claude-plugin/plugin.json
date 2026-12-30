@@ -15,6 +15,9 @@
     "jobs",
     "notifications"
   ],
+  "network": {
+    "hosts": ["www.kaggle.com"]
+  },
   "engines": {
     "claude-code": ">=2.1.358"
   },
